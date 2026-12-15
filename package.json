@@ -1,0 +1,7 @@
+{
+  "name": "dolarisasi-mendadak",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Animasi vertikal 9:16 kartun 2D beroutline di dunia 3D: apa yang terjadi jika negara tiba-tiba pakai dolar AS",
+  "dependencies": { "playwright": "^1.48.0", "ffmpeg-static": "^5.2.0" }
+}

@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000">
+<script src="engine.js"></script><script src="chars.js"></script><script src="story.js"></script>
+<script>
+let E = null;
+window.initScene = (W, H) => { E = new Engine(STORY, W, H); E.chars.forEach(c => c.buildDist(DUR)); return { frames: E.frames, fps: E.fps }; };
+window.renderFrame = (n, q = 0.93) => { const cv = E.render(n); return cv.toDataURL('image/jpeg', q); };
+</script>
