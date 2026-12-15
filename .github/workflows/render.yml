@@ -1,0 +1,54 @@
+name: Render Penuh - Cuma Teman
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  render-penuh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install FFmpeg & dependensi Linux Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2
+
+      - name: Install NPM packages & Chromium Playwright
+        run: |
+          npm install
+          npx playwright install chromium
+
+      - name: Siapkan vo.wav (konversi otomatis jika adanya MP3)
+        run: |
+          if [ ! -f vo.wav ]; then
+            MP3_FILE=$(ls *.mp3 2>/dev/null | head -n 1)
+            if [ -n "$MP3_FILE" ]; then
+              echo "Mengonversi $MP3_FILE ke vo.wav..."
+              ffmpeg -y -i "$MP3_FILE" -ar 44100 -ac 1 -c:a pcm_s16le vo.wav
+            else
+              echo "ERROR: File vo.wav atau .mp3 tidak ditemukan di root repo!"
+              exit 1
+            fi
+          fi
+
+      - name: Jalankan Render Penuh
+        run: node render.js cuma_teman_full.mp4
+
+      - name: Upload hasil video ke Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cuma-teman-full-mp4
+          path: cuma_teman_full.mp4
+          retention-days: 7
